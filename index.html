@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindful December">
+<title>Mindful December — one small practice a day</title>
+<style>
+  :root{
+    --night:#101c2e; --night-2:#18283f; --line:#2c3f5c;
+    --snow:#eef2f7; --mist:#9fb0c7;
+    --amber:#f2b45a; --amber-deep:#d98f2b;
+    --paper:#f7f2e8; --ink:#1d2433; --ink-soft:#566074;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; color:var(--snow); font-family:var(--sans);
+    background:
+      radial-gradient(120% 60% at 50% -10%, #24406a 0%, transparent 60%),
+      var(--night);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+  header{text-align:center; margin-bottom:26px}
+  .eyebrow{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--amber); margin:0 0 10px}
+  h1{font-family:var(--serif); font-weight:500; font-size:clamp(32px,9vw,44px); line-height:1.08; margin:0 0 12px; text-wrap:balance}
+  .lead{color:var(--mist); font-size:16px; line-height:1.5; margin:0 auto; max-width:34ch; text-wrap:pretty}
+  .status{margin:18px auto 0; display:inline-block; padding:8px 14px; border:1px solid var(--line); border-radius:999px; font-size:14px; color:var(--snow); background:rgba(255,255,255,.03)}
+
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; list-style:none; padding:0; margin:0}
+  .door{
+    position:relative; width:100%; aspect-ratio:1/1; border-radius:16px; border:1px solid var(--line);
+    background:var(--night-2); color:var(--mist); font:inherit; cursor:pointer; padding:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    -webkit-tap-highlight-color:transparent; transition:transform .15s ease, background .2s ease;
+  }
+  .door:active{transform:scale(.96)}
+  .door:focus-visible{outline:2px solid var(--amber); outline-offset:3px}
+  .door .num{font-family:var(--serif); font-size:clamp(24px,7.5vw,32px); line-height:1; font-variant-numeric:tabular-nums}
+  .door .dow{font-size:10px; letter-spacing:.14em; text-transform:uppercase; opacity:.75}
+  .door.locked{background:transparent; border-style:dashed; color:#62748f}
+  .door.ready{background:linear-gradient(160deg,var(--amber) 0%,var(--amber-deep) 100%); border-color:transparent; color:#2a1a04; box-shadow:0 6px 22px -8px rgba(242,180,90,.7)}
+  .door.done{background:var(--night-2); color:var(--snow); border-color:#3b5378}
+  .door.done::after{content:""; position:absolute; top:9px; right:9px; width:7px; height:7px; border-radius:50%; background:var(--amber)}
+  .door.today{outline:2px solid var(--snow); outline-offset:3px}
+
+  .snow{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0}
+  .snow i{position:absolute; top:-10px; border-radius:50%; background:#fff; animation:fall linear infinite}
+  @keyframes fall{to{transform:translate3d(24px,105vh,0)}}
+  .wrap{position:relative; z-index:1}
+  footer{margin-top:28px; text-align:center; color:var(--mist); font-size:13px; line-height:1.5}
+
+  .toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:var(--snow); color:var(--ink); padding:10px 16px; border-radius:999px; font-size:14px; transition:all .25s ease; white-space:nowrap; z-index:5}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  .scrim{position:fixed; inset:0; background:rgba(6,12,22,.72); display:none; align-items:flex-end; justify-content:center; z-index:10}
+  .scrim.open{display:flex}
+  .card{
+    background:var(--paper); color:var(--ink); width:100%; max-width:560px; max-height:92vh; overflow:auto;
+    border-radius:24px 24px 0 0; padding:26px 22px calc(26px + env(safe-area-inset-bottom));
+    animation:rise .32s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes rise{from{transform:translateY(40px); opacity:0} to{transform:none; opacity:1}}
+  .card .meta{display:flex; justify-content:space-between; align-items:center; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber-deep); margin-bottom:12px}
+  .card h2{font-family:var(--serif); font-weight:500; font-size:28px; line-height:1.15; margin:0 0 10px; text-wrap:balance}
+  .card .intro{font-size:17px; line-height:1.5; color:var(--ink-soft); margin:0 0 16px}
+  .card ol{margin:0 0 20px; padding:0; list-style:none; counter-reset:s}
+  .card li{counter-increment:s; position:relative; padding:0 0 12px 38px; font-size:17px; line-height:1.5}
+  .card li::before{content:counter(s); position:absolute; left:0; top:1px; width:26px; height:26px; border-radius:50%; border:1px solid #cdbf9f; font-family:var(--serif); font-size:14px; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .wish{border-top:1px solid #e0d6c0; padding-top:16px; font-family:var(--serif); font-style:italic; font-size:19px; line-height:1.45; margin:0 0 22px; text-wrap:pretty}
+  .close{width:100%; padding:15px; border:0; border-radius:14px; background:var(--ink); color:var(--paper); font:600 16px var(--sans); cursor:pointer}
+  .close:focus-visible{outline:2px solid var(--amber-deep); outline-offset:3px}
+  @media (min-width:600px){ .scrim{align-items:center} .card{border-radius:24px} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">10 – 31 December</p>
+    <h1>Mindful December</h1>
+    <p class="lead">A countdown to the New Year: one small practice a day, a minute or two each. Open today's door whenever you have a quiet moment.</p>
+    <div class="status" id="status" role="status"></div>
+  </header>
+  <main><ul class="grid" id="grid"></ul></main>
+  <footer>A new door opens every morning.<br>Missed a day? Earlier doors stay open.</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="scrim" id="scrim">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <div class="meta"><span id="p-date"></span><span id="p-time"></span></div>
+    <h2 id="p-title"></h2>
+    <p class="intro" id="p-intro"></p>
+    <ol id="p-steps"></ol>
+    <p class="wish" id="p-wish"></p>
+    <button class="close" id="close" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+var YEAR = 2026, MONTH = 11; // December
+var DAYS = [
+ {d:10, t:"How am I right now?", time:"1 min",
+  intro:"The simplest check-in there is. No fixing, no analysing.",
+  steps:["Pause for a moment and take one deep breath in and out.","Ask yourself: “How am I right now?”","Don’t evaluate the answer. Just notice, and find two or three words for it.","Come back to this question two or three times today."],
+  wish:"May you meet yourself today with simple curiosity."},
+ {d:11, t:"Just breathing", time:"1–2 min",
+  intro:"You are not practising “correct” breathing. You are practising being here.",
+  steps:["Find where you feel the breath most clearly: nostrils, chest or belly. Stay with that one place.","Watch the in-breath and the out-breath without changing the rhythm. You can silently say “in… out…”.","When you notice the mind has drifted into plans or to-do lists, note “thinking” and gently return.","Every return is a success, not a failure. That is the muscle of attention at work."],
+  wish:"May every return to the breath feel like a small win."},
+ {d:12, t:"One mindful routine", time:"1 min",
+  intro:"Pick one ordinary action: a glass of water, brushing your teeth, a shower, making coffee.",
+  steps:["Do it as if for the first time, at your usual pace.","Notice where your attention is: what you see, hear and feel right now.","If thoughts carry you away, bring attention back to what your hands are doing."],
+  wish:"May an ordinary moment become a small anchor in your day."},
+ {d:13, t:"Mindful walking", time:"2–5 min",
+  intro:"Usually when we walk, attention is somewhere else. Today, bring it back into the body.",
+  steps:["Choose any walk: to the shop, around the block, or a few steps at home. No need to slow down or walk in a special way.","Feel how the foot touches the ground, how the weight rolls, how you push off.","Widen out: legs, spine, shoulders, clothes on your skin, the air and its temperature.","When the mind wanders into thoughts, come back to the sensations of walking."],
+  wish:"Mindfulness begins with a single step. Enjoy yours."},
+ {d:14, t:"Listening wide", time:"3 min",
+  intro:"Choose a piece of music, ideally instrumental or in a language you don’t know.",
+  steps:["Get comfortable and press play.","Let all the sounds play at once. Don’t pick anything out.","Simply notice how elements of the music appear, change and fade.","If there is a voice, hear it as one more instrument."],
+  wish:"May you start the week with open ears and a spacious mind."},
+ {d:15, t:"Listening close", time:"3 min",
+  intro:"Same piece of music as yesterday, opposite kind of attention.",
+  steps:["Choose one instrument or one voice.","Keep your attention only on it, like a spotlight.","Track the fine details: tone, vibration, rhythm, pauses.","When other sounds pull you away, calmly return to your instrument."],
+  wish:"May you find it easy to stay with one thing today."},
+ {d:16, t:"Two-minute body scan", time:"2 min",
+  intro:"A short scan you can do at your desk or while waiting for coffee.",
+  steps:["Sit comfortably. Eyes open or closed.","Move your attention slowly through the body: feet, legs, back, belly, chest, hands, shoulders, face.","Pause briefly in each area and notice what is there: warmth, pressure, tension, nothing much.","No judging and no fixing. Finish by feeling the whole body at once."],
+  wish:"May you feel at home in your body today."},
+ {d:17, t:"Being with another person", time:"One conversation",
+  intro:"Pick one conversation today and try simply being present in it.",
+  steps:["Relax your body and let out a soft breath.","Turn your attention to the other person: the sound of their voice, their pauses, their face and gestures.","Don’t rush to answer, fix or agree. Just be there.","Afterwards, notice: how did it feel to be present that way?"],
+  wish:"May someone feel truly heard by you today."},
+ {d:18, t:"A mindful mandarin", time:"3 min",
+  intro:"The smell of the season. Take one mandarin and give it your full attention.",
+  steps:["Hold it first: weight, coolness, the texture of the peel.","Peel it slowly. Listen to the sound, notice the tiny spray of juice, breathe in the smell.","Separate one segment and look at it against the light.","Eat it slowly and follow how the taste arrives, changes and fades."],
+  wish:"May this month smell of mandarins and taste like a holiday."},
+ {d:19, t:"The long body scan", time:"10 min",
+  intro:"A weekend version of Wednesday’s practice, with time to go slowly.",
+  steps:["Lie down or sit comfortably and set a timer for ten minutes.","Travel through the body from toes to the top of the head, resting a few breaths in each area.","Wherever you find tension, simply observe it. It doesn’t have to go anywhere.","For the last minute, hold the whole body in awareness as one."],
+  wish:"May you give yourself ten unhurried minutes today."},
+ {d:20, t:"Winter lights", time:"2 min",
+  intro:"Find some festive lights: a garland, a decorated tree, a candle, or the lit windows across the street.",
+  steps:["Let your eyes rest on the lights.","See them as pure colour and glow rather than as objects: warm, cool, bright, soft.","Notice reflections, flicker, and the darkness around the light.","When thoughts comment on what you see, return to simply looking."],
+  wish:"May the lights of this season make you pause for a moment."},
+ {d:21, t:"Do nothing", time:"3 min",
+  intro:"Today is the winter solstice in the Northern Hemisphere, the longest night of the year. A good day to rest.",
+  steps:["Sit comfortably and set a timer for three minutes.","Let whatever happens, happen. Don’t direct your attention anywhere.","If you notice you are trying to do something with your attention, drop the effort.","That’s all. Really."],
+  wish:"From today the light returns. May you rest well in the dark."},
+ {d:22, t:"Feel your hands", time:"1 min",
+  intro:"A tiny reset between two tasks.",
+  steps:["Rest your hands on your lap or on the desk.","Notice everything you can feel in them: warmth, tingling, pulse, contact with the surface.","Slowly open and close your fingers once, and feel the movement from the inside."],
+  wish:"May your hands remind you that you are here."},
+ {d:23, t:"The sounds around you", time:"2 min",
+  intro:"No music needed today. The room is already playing.",
+  steps:["Stop and listen to the sounds around you, near and far.","Let them come and go without naming them or deciding whether you like them.","Notice the gaps of quiet between the sounds, too."],
+  wish:"May you find a little quiet inside the holiday noise."},
+ {d:24, t:"The scent of pine", time:"1 min",
+  intro:"Find a fir or pine branch: a tree at home, a wreath, a market stall, a park.",
+  steps:["Come close and breathe in slowly through your nose.","Rub a needle gently between your fingers and smell again. Notice how the scent changes.","Notice what the smell brings up: memories, images, a feeling in the body. Just watch it arrive."],
+  wish:"May the smell of pine bring back your best winter memories."},
+ {d:25, t:"Something warm", time:"2 min",
+  intro:"Tea, cocoa, something with cinnamon or orange: make the first few sips a practice.",
+  steps:["Hold the cup and feel its warmth and weight in your hands.","Watch the steam. Notice the smell before you drink.","Take the first three sips slowly, following the warmth as it travels."],
+  wish:"Wishing you a warm and cosy day, inside and out."},
+ {d:26, t:"Watching the mind", time:"2 min",
+  intro:"Today the object of attention is thinking itself.",
+  steps:["Sit quietly and turn your attention to your own mind.","When a mental picture appears, silently note “see”. When inner talk appears, note “hear”.","If the mind goes quiet, enjoy the quiet.","You are not trying to stop thoughts, only to notice them arriving and leaving."],
+  wish:"May you watch your thoughts today like snow falling outside a window."},
+ {d:27, t:"Find something pleasant", time:"1 min",
+  intro:"There is almost always one pleasant sensation available. Go and find it.",
+  steps:["Scan your body and surroundings for anything that feels good: a warm sweater, relaxed shoulders, soft light.","Rest your attention on it and let yourself enjoy it for a few breaths.","Notice whether the pleasant feeling spreads when you give it attention."],
+  wish:"May small comforts find you easily today."},
+ {d:28, t:"See, hear, feel", time:"3 min",
+  intro:"Put the pieces of the last weeks together in one practice.",
+  steps:["Sit comfortably and let your attention go wherever it is drawn.","Each time it lands, note what kind of experience it is: “see”, “hear” or “feel”.","Stay with that experience for a few seconds, then let attention move on.","Keep a relaxed pace. There is no right answer and nothing to catch."],
+  wish:"May you feel clear and steady in these in-between days."},
+ {d:29, t:"A silent greeting card", time:"2 min",
+  intro:"Attention can be warm as well as sharp. Send a New Year card without writing a word.",
+  steps:["Bring to mind someone you worked with this year.","Silently wish them well in your own words. For example: “May you be well. May the new year be kind to you.”","Notice what you feel in your body as you do this.","Then offer the same wish to yourself."],
+  wish:"May the kindness you send out find its way back to you."},
+ {d:30, t:"Three moments from the year", time:"3 min",
+  intro:"A short look back before the year closes.",
+  steps:["Recall three moments from this year when you were fully present. Big or small.","Take them one at a time. Remember what you saw, heard and felt.","Notice how the memory feels in your body right now."],
+  wish:"May you carry the best moments of this year with you."},
+ {d:31, t:"How am I right now?", time:"1 min",
+  intro:"We end where we began, with the same question and a little more practice behind it.",
+  steps:["Pause and take one deep breath in and out.","Ask yourself: “How am I right now?” Notice, and find two or three words.","Then ask: “What would I like to bring more attention to next year?”","Let one word or image come. No need for a plan. Take it with you to midnight."],
+  wish:"Thank you for practising this month. Happy New Year, and may you be present for all of it."}
+];
+
+var preview = /[?&]preview\b/.test(location.search);
+var KEY = "mindful-december-2026";
+var opened = {};
+try { opened = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { opened = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} }
+
+var now = new Date();
+function unlocked(day){ return preview || now >= new Date(YEAR, MONTH, day.d); }
+function isToday(day){ return now.getFullYear()===YEAR && now.getMonth()===MONTH && now.getDate()===day.d; }
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+var grid = document.getElementById("grid");
+var lastFocus = null;
+DAYS.forEach(function(day){
+  var li = document.createElement("li");
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "door";
+  var dow = DOW[new Date(YEAR, MONTH, day.d).getDay()];
+  b.innerHTML = '<span class="num">'+day.d+'</span><span class="dow">'+dow+'</span>';
+  day.el = b; paint(day);
+  b.addEventListener("click", function(){
+    if (!unlocked(day)) return toast("Opens on December "+day.d);
+    opened[day.d] = 1; save(); paint(day); status(); show(day, b);
+  });
+  li.appendChild(b); grid.appendChild(li);
+});
+
+function paint(day){
+  var b = day.el, open = unlocked(day);
+  b.className = "door " + (!open ? "locked" : opened[day.d] ? "done" : "ready") + (isToday(day) ? " today" : "");
+  b.setAttribute("aria-label", "December "+day.d+(!open ? ", locked" : opened[day.d] ? ", opened: "+day.t : ", ready to open"));
+}
+
+function status(){
+  var el = document.getElementById("status"), first = new Date(YEAR, MONTH, DAYS[0].d);
+  if (preview) { el.textContent = "Preview mode: all doors unlocked"; return; }
+  if (now < first) {
+    var n = Math.ceil((first - now) / 864e5);
+    el.textContent = "First door opens in " + n + (n===1 ? " day" : " days") + ", on December 10";
+    return;
+  }
+  var today = DAYS.filter(isToday)[0];
+  if (today) el.textContent = opened[today.d] ? "Today’s practice: " + today.t : "Today’s door is ready. Tap " + today.d + ".";
+  else el.textContent = "All doors are open. Revisit any practice you like.";
+}
+status();
+
+var scrim = document.getElementById("scrim"), closeBtn = document.getElementById("close");
+function show(day, from){
+  lastFocus = from;
+  document.getElementById("p-date").textContent = "December " + day.d;
+  document.getElementById("p-time").textContent = day.time;
+  document.getElementById("p-title").textContent = day.t;
+  document.getElementById("p-intro").textContent = day.intro;
+  var ol = document.getElementById("p-steps"); ol.innerHTML = "";
+  day.steps.forEach(function(s){ var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+  document.getElementById("p-wish").textContent = day.wish;
+  scrim.classList.add("open"); document.body.style.overflow = "hidden";
+  scrim.querySelector(".card").scrollTop = 0; closeBtn.focus();
+}
+function hide(){ scrim.classList.remove("open"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+closeBtn.addEventListener("click", hide);
+scrim.addEventListener("click", function(e){ if (e.target === scrim) hide(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && scrim.classList.contains("open")) hide(); });
+
+(function(){
+  var box = document.getElementById("snow");
+  for (var i = 0; i < 22; i++) {
+    var f = document.createElement("i"), size = 2 + Math.random() * 3;
+    f.style.cssText = "left:" + (Math.random()*100) + "%;width:" + size + "px;height:" + size + "px;opacity:" + (0.25 + Math.random()*0.45) +
+      ";animation-duration:" + (9 + Math.random()*12) + "s;animation-delay:-" + (Math.random()*20) + "s";
+    box.appendChild(f);
+  }
+})();
+
+var tt;
+function toast(msg){
+  var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+</script>
+</body>
+</html>
