@@ -84,7 +84,7 @@
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <p class="eyebrow">10 – 31 December</p>
+    <p class="eyebrow">4 – 31 December</p>
     <h1>Mindful December</h1>
     <p class="lead">A countdown to the New Year: one small practice a day, a minute or two each. Open today's door whenever you have a quiet moment.</p>
     <div class="status" id="status" role="status"></div>
@@ -109,10 +109,34 @@
 <script>
 var YEAR = 2026, MONTH = 11; // December
 var DAYS = [
- {d:10, t:"How am I right now?", time:"1 min",
+ {d:4, t:"How am I right now?", time:"1 min",
   intro:"The simplest check-in there is. No fixing, no analysing.",
   steps:["Pause for a moment and take one deep breath in and out.","Ask yourself: “How am I right now?”","Don’t evaluate the answer. Just notice, and find two or three words for it.","Come back to this question two or three times today."],
   wish:"May you meet yourself today with simple curiosity."},
+ {d:5, t:"Winter air", time:"1 min",
+  intro:"Step outside, or simply open a window.",
+  steps:["Feel the cold air on your face and hands.","Take one slow breath and follow the cool air all the way in.","Notice what else is there: the light, the sounds, the smell of the street in winter."],
+  wish:"May the fresh air clear your head this weekend."},
+ {d:6, t:"The first minute of the day", time:"1 min",
+  intro:"Before you reach for your phone tomorrow morning, or right now if the day has already begun.",
+  steps:["Stay where you are for one minute.","Feel the weight of your body and the warmth of the blanket or chair.","Listen to the sounds of the place you are in.","Then start the day."],
+  wish:"May your Sunday be slow in all the right places."},
+ {d:7, t:"Arriving", time:"1 min",
+  intro:"Before you open your laptop or your first chat, arrive at work with your whole self.",
+  steps:["Sit down and feel the chair holding you and your feet on the floor.","Look around slowly, as if you were seeing this place for the first time.","Take one full breath and ask: “What matters most today?”"],
+  wish:"May you start this week already here."},
+ {d:8, t:"Soften", time:"1 min",
+  intro:"Tension likes to hide in the same three places.",
+  steps:["Check your jaw. Let your teeth part slightly.","Check your shoulders. Let them drop on the next out-breath.","Check your hands. Uncurl your fingers.","Notice how the rest of the body responds."],
+  wish:"May you carry today a little more lightly."},
+ {d:9, t:"One thing at a time", time:"5 min",
+  intro:"A small experiment in doing only what you are doing.",
+  steps:["Choose one task and set a timer for five minutes.","Close or hide everything else: other tabs, chats, your phone.","When you feel the pull to switch, notice the pull, and stay.","When the timer rings, notice how those five minutes felt."],
+  wish:"May you enjoy the calm of doing just one thing."},
+ {d:10, t:"A real thank-you", time:"1 min",
+  intro:"Think of one person who made your work or your day easier recently.",
+  steps:["Recall exactly what they did, in detail.","Notice what you feel when you remember it.","Tell them today, in one or two honest sentences."],
+  wish:"May your gratitude today reach the person it is meant for."},
  {d:11, t:"Just breathing", time:"1–2 min",
   intro:"You are not practising “correct” breathing. You are practising being here.",
   steps:["Find where you feel the breath most clearly: nostrils, chest or belly. Stay with that one place.","Watch the in-breath and the out-breath without changing the rhythm. You can silently say “in… out…”.","When you notice the mind has drifted into plans or to-do lists, note “thinking” and gently return.","Every return is a success, not a failure. That is the muscle of attention at work."],
@@ -237,7 +261,7 @@ function status(){
   if (preview) { el.textContent = "Preview mode: all doors unlocked"; return; }
   if (now < first) {
     var n = Math.ceil((first - now) / 864e5);
-    el.textContent = "First door opens in " + n + (n===1 ? " day" : " days") + ", on December 10";
+    el.textContent = "First door opens in " + n + (n===1 ? " day" : " days") + ", on December 4";
     return;
   }
   var today = DAYS.filter(isToday)[0];
